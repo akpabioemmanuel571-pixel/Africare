@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AFRICARE - Healthcare Platform</title>
   <meta name="description" content="AFRICARE connects patients, doctors, and hospitals for easy booking and consultations." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,9 +34,8 @@
                     <circle cx="32" cy="32" r="26"/>
                   </clipPath>
                 </defs>
-                <!-- Globe base -->
-                <circle cx="32" cy="32" r="28" fill="url(#globeGrad)" />
-                <circle cx="32" cy="32" r="28" stroke="#7ED9A8" stroke-width="1.2" opacity="0.55"/>
+                <!-- Globe outline (transparent background) -->
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#7ED9A8" stroke-width="1.4" opacity="0.85"/>
                 <!-- Globe latitude/longitude lines -->
                 <g clip-path="url(#globeClip)" stroke="#A8EBC6" stroke-width="0.8" opacity="0.35">
                   <ellipse cx="32" cy="32" rx="26" ry="10"/>
@@ -148,7 +147,12 @@
         </div>
 
         <form id="loginForm" class="login-form" novalidate>
-          <label class="field">
+          <div class="auth-mode-switch" id="authModeSwitch">
+            <button type="button" class="auth-mode-btn active" data-auth-mode="login">Sign in</button>
+            <button type="button" class="auth-mode-btn" data-auth-mode="signup">Create account</button>
+          </div>
+
+          <label class="field" id="nameField">
             <span>Full name</span>
             <input type="text" id="loginName" placeholder="e.g. Amina Yusuf" autocomplete="name" />
           </label>
@@ -158,16 +162,27 @@
           </label>
           <label class="field">
             <span>Password</span>
-            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </label>
+          <label class="field hidden" id="confirmPasswordField">
+            <span>Confirm password</span>
+            <div class="password-wrap">
+              <input type="password" id="loginPasswordConfirm" placeholder="Re-enter your password" autocomplete="new-password" />
+              <button type="button" class="password-toggle" id="togglePasswordConfirm" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
           </label>
           <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
           <button type="submit" class="btn-primary btn-full" id="loginBtn">
-            <span>Sign in</span>
+            <span id="loginBtnText">Sign in</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </form>
 
-        <p class="login-footnote">By continuing, you agree to use this demo responsibly. No real payments are processed.</p>
+        <p class="auth-switch-copy" id="authSwitchCopy">Don't have an account? <button type="button" class="link-btn inline-link" id="authSwitchLink">Create one</button></p>
+        <p class="login-footnote">Demo app: accounts are saved on this device only. No real payments are processed.</p>
       </div>
     </div>
   </section>
@@ -186,8 +201,7 @@
               </radialGradient>
               <clipPath id="globeClip2"><circle cx="32" cy="32" r="26"/></clipPath>
             </defs>
-            <circle cx="32" cy="32" r="28" fill="url(#globeGrad2)" />
-            <circle cx="32" cy="32" r="28" stroke="#7ED9A8" stroke-width="1.2" opacity="0.55"/>
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#7ED9A8" stroke-width="1.4" opacity="0.85"/>
             <g clip-path="url(#globeClip2)" stroke="#A8EBC6" stroke-width="0.8" opacity="0.35">
               <ellipse cx="32" cy="32" rx="26" ry="10"/>
               <ellipse cx="32" cy="32" rx="26" ry="18"/>
@@ -318,7 +332,73 @@
             </div>
           </div>
 
-          <div class="section-block">
+          <div class="section-block role-panel hidden" id="doctorDashboard">
+            <div class="section-head section-head-row">
+              <div>
+                <p class="eyebrow">Doctor dashboard</p>
+                <h3>Your workspace</h3>
+                <p class="muted">Manage appointments, availability, schedule, and patient messages.</p>
+              </div>
+              <div class="doctor-availability">
+                <span class="muted small">Availability</span>
+                <button type="button" class="status-toggle" id="doctorAvailabilityToggle" aria-pressed="true">Available</button>
+              </div>
+            </div>
+            <div class="dashboard-grid">
+              <div class="panel-card">
+                <div class="panel-card-head row"><div><h4>Booked appointments</h4><p class="muted small">Accept or reject requests.</p></div></div>
+                <div class="simple-list" id="doctorAppointmentsList"></div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-card-head row"><div><h4>Schedule & consultation times</h4><p class="muted small">Add open slots patients can see.</p></div></div>
+                <form id="scheduleForm" class="schedule-form" novalidate>
+                  <label class="field"><span>Date</span><input type="date" id="scheduleDate"></label>
+                  <label class="field"><span>Time</span><input type="time" id="scheduleTime"></label>
+                  <button type="submit" class="btn-secondary btn-small">Add slot</button>
+                </form>
+                <div class="simple-list" id="doctorScheduleList"></div>
+              </div>
+            </div>
+            <div class="panel-card" style="margin-top:20px;">
+              <div class="panel-card-head row"><div><h4>Doctor onboarding profile</h4><p class="muted small">Credentials, biography, experience, specialty, and hospital affiliation.</p></div></div>
+              <form id="doctorProfileForm" class="profile-form-grid" novalidate>
+                <label class="field"><span>Credentials</span><input type="text" id="docCreds" placeholder="e.g. MBBS, FWACP"></label>
+                <label class="field"><span>Specialty category</span><input type="text" id="docSpecialty" placeholder="e.g. Cardiology"></label>
+                <label class="field"><span>Years of experience</span><input type="text" id="docExperience" placeholder="e.g. 10 years"></label>
+                <label class="field"><span>Hospital affiliation</span><input type="text" id="docHospital" placeholder="e.g. Lagos City Clinic"></label>
+                <label class="field full"><span>Biography</span><textarea id="docBio" rows="3" placeholder="Short professional bio"></textarea></label>
+                <div class="form-actions-row"><p id="doctorProfileMsg" class="form-error" aria-live="polite"></p><button type="submit" class="btn-primary btn-small">Save profile</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="section-block role-panel hidden" id="hospitalDashboard">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Hospital administration</p>
+                <h3>Overview</h3>
+                <p class="muted">Administrative metrics for your hospital.</p>
+              </div>
+            </div>
+            <div class="summary-stats admin-stats">
+              <div class="summary-stat"><span class="summary-num" id="adminDoctorsCount">0</span><span class="summary-label">Registered doctors</span></div>
+              <div class="summary-stat"><span class="summary-num" id="adminConsultsCount">0</span><span class="summary-label">Consultations</span></div>
+              <div class="summary-stat"><span class="summary-num" id="adminPatientsCount">0</span><span class="summary-label">Patients</span></div>
+              <div class="summary-stat"><span class="summary-num" id="adminReviewsCount">0</span><span class="summary-label">Reviews</span></div>
+            </div>
+            <div class="dashboard-grid" style="margin-top:20px;">
+              <div class="panel-card">
+                <div class="panel-card-head"><h4>Consultation history logs</h4><p class="muted small">Recent consultation activity.</p></div>
+                <div class="simple-list" id="adminConsultLogs"></div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-card-head"><h4>Patient reviews & feedback</h4><p class="muted small">What patients are saying.</p></div>
+                <div class="simple-list" id="adminReviewsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block" id="patientCategoriesSection">
             <div class="section-head">
               <div>
                 <p class="eyebrow">Browse by specialty</p>
@@ -328,7 +408,7 @@
             <div class="category-grid" id="categoryGrid"></div>
           </div>
 
-          <div class="section-block">
+          <div class="section-block" id="patientDoctorsSection">
             <div class="section-head section-head-row">
               <div>
                 <p class="eyebrow">Trusted professionals</p>
@@ -425,6 +505,46 @@
 
             <div class="booking-list" id="bookingList">
               <!-- rendered by JS -->
+            </div>
+          </div>
+
+          <div class="section-block" id="messagesSection">
+            <div class="section-head section-head-row">
+              <div>
+                <p class="eyebrow">Communication</p>
+                <h3>Messages</h3>
+                <p class="muted" id="messagesSubtitle">Text, voice, and video communication for appointment confirmation and scheduling.</p>
+              </div>
+            </div>
+            <div class="messages-layout">
+              <div class="panel-card messages-side">
+                <div class="panel-card-head"><h4>Conversations</h4><p class="muted small">Select a conversation.</p></div>
+                <div class="simple-list" id="conversationList"></div>
+              </div>
+              <div class="panel-card messages-main">
+                <div class="messages-main-head">
+                  <div>
+                    <h4 id="activeConvoName">Select a conversation</h4>
+                    <p class="muted small" id="activeConvoMeta">Messages are saved on this device (demo).</p>
+                  </div>
+                  <div class="msg-actions">
+                    <button type="button" class="btn-secondary btn-small" id="startVoiceNoteBtn">Voice note</button>
+                    <button type="button" class="btn-secondary btn-small" id="startVideoCallBtn">Video call</button>
+                  </div>
+                </div>
+                <div class="messages-thread" id="messagesThread"></div>
+                <div class="voice-recorder hidden" id="voiceRecorderBar">
+                  <span id="voiceRecorderStatus">Recording...</span>
+                  <div class="msg-actions">
+                    <button type="button" class="btn-primary btn-small" id="stopVoiceNoteBtn">Send voice note</button>
+                    <button type="button" class="btn-ghost btn-small" id="cancelVoiceNoteBtn">Cancel</button>
+                  </div>
+                </div>
+                <form id="messageForm" class="message-compose" novalidate>
+                  <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" />
+                  <button type="submit" class="btn-primary btn-small">Send</button>
+                </form>
+              </div>
             </div>
           </div>
         </section>
@@ -800,6 +920,35 @@
         <span>Finance</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Video Call Modal -->
+  <div class="modal-overlay" id="videoModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Video consultation</p>
+          <h3 id="videoModalTitle">Video call</h3>
+          <p class="muted small" id="videoModalMeta">Secure demo call (browser camera/mic permission required).</p>
+        </div>
+        <button class="icon-btn" id="closeVideoModal" aria-label="Close" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="video-stage">
+          <video id="videoSelf" autoplay playsinline muted class="video-self"></video>
+          <div class="video-placeholder" id="videoPlaceholder">
+            <p class="video-placeholder-title">Camera preview</p>
+            <p class="muted small" id="videoStatusText">Click "Start call" to begin. For a real two-way call, connect a signaling service later.</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="startCallBtn">Start call</button>
+          <button type="button" class="btn-ghost danger" id="endCallBtn">End call</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Booking Modal -->

@@ -176,24 +176,32 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        // basic shape guard
         if (parsed && typeof parsed === 'object') {
           return {
             user: parsed.user || null,
+            accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
             bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : DEFAULT_EXPENSES.slice()
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : DEFAULT_EXPENSES.slice(),
+            messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+            doctorProfiles: parsed.doctorProfiles && typeof parsed.doctorProfiles === 'object' ? parsed.doctorProfiles : {},
+            reviews: Array.isArray(parsed.reviews) ? parsed.reviews : []
           };
         }
       }
-    } catch (e) {
-      // ignore and reset
-    }
+    } catch (e) { /* ignore */ }
     return {
       user: null,
+      accounts: [],
       bookings: [],
       transactions: [],
-      expenses: DEFAULT_EXPENSES.slice()
+      expenses: DEFAULT_EXPENSES.slice(),
+      messages: [],
+      doctorProfiles: {},
+      reviews: [
+        { id: uid('rv'), patientName: 'Amina Yusuf', doctorName: 'Dr. Amina Yusuf', rating: 5, comment: 'Very kind and thorough consultation.', date: daysAgoISO(3) },
+        { id: uid('rv'), patientName: 'Chidi Nwosu', doctorName: 'Dr. Chinedu Okafor', rating: 4, comment: 'Clear explanation and helpful follow-up.', date: daysAgoISO(5) }
+      ]
     };
   }
 
@@ -444,8 +452,28 @@
   // --------------------------------------------------
   // AUTH / SESSION
   // --------------------------------------------------
+  let authMode = 'login'; // 'login' | 'signup'
+
   function isOwnerMode() {
     return window.location.hash.toLowerCase() === '#owner';
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === 'signup' ? 'signup' : 'login';
+    const isSignup = authMode === 'signup';
+    qa('.auth-mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.authMode === authMode));
+    $('confirmPasswordField').classList.toggle('hidden', !isSignup);
+    $('nameField').classList.toggle('hidden', !isSignup && !isOwnerMode()); // name needed for signup; for login we can derive
+    // For login, keep name visible but optional? Simpler: show name for signup, hide for login except owner (owner can sign in simple)
+    $('nameField').classList.toggle('hidden', !isSignup);
+    $('loginBtnText').textContent = isSignup ? 'Create account' : 'Sign in';
+    $('authSwitchCopy').innerHTML = isSignup
+      ? 'Already have an account? <button type="button" class="link-btn inline-link" id="authSwitchLink">Sign in</button>'
+      : 'Don\'t have an account? <button type="button" class="link-btn inline-link" id="authSwitchLink">Create one</button>';
+    $('authSwitchLink').addEventListener('click', () => setAuthMode(isSignup ? 'login' : 'signup'));
+    const err = $('loginError'); err.textContent=''; err.classList.remove('show');
+    // adjust autocomplete
+    $('loginPassword').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
   }
 
   function applyOwnerModeUI() {
@@ -454,9 +482,6 @@
     const roleTabs = $('roleTabs');
     const loginTitle = q('.login-card-top h2');
     const loginSub = q('.login-card-top .muted');
-    const idLabel = $('idLabel');
-    const idInput = $('loginId');
-    const nameInput = $('loginName');
 
     if (owner) {
       activeRole = 'owner';
@@ -464,17 +489,21 @@
       if (roleTabs) roleTabs.classList.add('hidden');
       if (loginTitle) loginTitle.textContent = 'Owner sign in';
       if (loginSub) loginSub.textContent = 'Private access for the business owner only.';
-      if (idLabel) idLabel.textContent = 'Owner email or ID';
-      if (idInput) idInput.placeholder = 'e.g. owner@africare.com';
-      if (nameInput) nameInput.placeholder = 'e.g. Business Owner';
-      qa('.role-tab').forEach(btn => btn.classList.remove('active'));
+      setActiveRole('owner');
+      // hide auth mode switch for owner (owner uses sign in; can also create once)
+      $('authModeSwitch').classList.add('hidden');
+      $('authSwitchCopy').classList.add('hidden');
+      $('nameField').classList.remove('hidden');
     } else {
       if (banner) banner.classList.add('hidden');
       if (roleTabs) roleTabs.classList.remove('hidden');
       if (loginTitle) loginTitle.textContent = 'Sign in to AFRICARE';
       if (loginSub) loginSub.textContent = 'Choose your role and continue.';
+      $('authModeSwitch').classList.remove('hidden');
+      $('authSwitchCopy').classList.remove('hidden');
       if (!['patient', 'doctor', 'hospital'].includes(activeRole)) activeRole = 'patient';
       setActiveRole(activeRole);
+      setAuthMode(authMode);
     }
   }
 
@@ -505,34 +534,78 @@
     }
   }
 
+  function normalizeId(v) { return String(v || '').trim().toLowerCase(); }
+
+  function findAccount(role, contact) {
+    const id = normalizeId(contact);
+    return (state.accounts || []).find(a => a.role === role && normalizeId(a.contact) === id) || null;
+  }
+
+  function upsertAccount(account) {
+    if (!Array.isArray(state.accounts)) state.accounts = [];
+    const idx = state.accounts.findIndex(a => a.role === account.role && normalizeId(a.contact) === normalizeId(account.contact));
+    if (idx >= 0) state.accounts[idx] = Object.assign({}, state.accounts[idx], account);
+    else state.accounts.push(account);
+  }
+
   function handleLogin(e) {
     e.preventDefault();
     const name = $('loginName').value.trim();
     const contact = $('loginId').value.trim();
     const password = $('loginPassword').value.trim();
+    const confirm = $('loginPasswordConfirm') ? $('loginPasswordConfirm').value.trim() : '';
     const err = $('loginError');
     const role = isOwnerMode() ? 'owner' : activeRole;
+    const isSignup = authMode === 'signup' && !isOwnerMode();
 
-    if (!name) { err.textContent = 'Please enter your full name.'; err.classList.add('show'); return; }
+    if (isSignup && !name) { err.textContent = 'Please enter your full name.'; err.classList.add('show'); return; }
     if (!contact) { err.textContent = role === 'owner' ? 'Please enter your owner email or ID.' : 'Please enter your email or phone/ID.'; err.classList.add('show'); return; }
     if (!password) { err.textContent = 'Please enter your password.'; err.classList.add('show'); return; }
-    if (password.length < 4) { err.textContent = 'Password must be at least 4 characters (demo).'; err.classList.add('show'); return; }
+    if (password.length < 4) { err.textContent = 'Password must be at least 4 characters.'; err.classList.add('show'); return; }
+    if (isSignup) {
+      if (!confirm) { err.textContent = 'Please confirm your password.'; err.classList.add('show'); return; }
+      if (password !== confirm) { err.textContent = 'Passwords do not match.'; err.classList.add('show'); return; }
+      const existing = findAccount(role, contact);
+      if (existing) { err.textContent = 'An account with this email/ID already exists for this role. Please sign in.'; err.classList.add('show'); return; }
+      upsertAccount({ name, contact, role, password, createdAt: new Date().toISOString() });
+    } else {
+      // Sign in: if account exists, validate password; if not, create a lightweight local account for demo continuity
+      const existing = findAccount(role, contact);
+      if (existing) {
+        if (existing.password !== password) { err.textContent = 'Incorrect password. Please try again.'; err.classList.add('show'); return; }
+      } else {
+        // No stored account yet (legacy/demo). Require name for first-time owner; for others create from input.
+        if (!name && role === 'owner') { err.textContent = 'Please enter your full name.'; err.classList.add('show'); return; }
+        upsertAccount({ name: name || (role === 'doctor' ? 'Doctor' : role === 'hospital' ? 'Hospital Admin' : 'Patient'), contact, role, password, createdAt: new Date().toISOString() });
+      }
+    }
 
+    const account = findAccount(role, contact);
     err.textContent = '';
     err.classList.remove('show');
 
     state.user = {
-      name: name,
+      name: (account && account.name) || name || 'User',
       contact: contact,
       role: role,
-      memberSince: state.user && state.user.memberSince ? state.user.memberSince : new Date().toISOString()
+      memberSince: (account && account.createdAt) || (state.user && state.user.memberSince) || new Date().toISOString()
     };
     saveState();
     seedDemoDataForUser();
+    // ensure doctor profile shell exists
+    if (role === 'doctor') {
+      state.doctorProfiles = state.doctorProfiles || {};
+      const key = normalizeId(contact);
+      if (!state.doctorProfiles[key]) {
+        state.doctorProfiles[key] = { contact, name: state.user.name, credentials: '', bio: '', experience: '', specialty: '', hospital: '', availability: 'available', schedule: [] };
+        saveState();
+      }
+    }
 
     $('loginForm').reset();
+    setAuthMode('login');
     enterApp();
-    showToast('Welcome to AFRICARE, ' + name.split(' ')[0] + '!', 'success');
+    showToast((isSignup ? 'Account created. Welcome to AFRICARE, ' : 'Welcome to AFRICARE, ') + (state.user.name.split(' ')[0] || 'there') + '!', 'success');
   }
 
   function enterApp() {
@@ -639,7 +712,7 @@
     // Render page content
     if (page === 'home') renderHome();
     if (page === 'search') renderSearch();
-    if (page === 'bookings') renderBookings();
+    if (page === 'bookings') { renderBookings(); renderMessages(); }
     if (page === 'payment') renderPayment();
     if (page === 'finance') renderFinancePage();
     if (page === 'profile') renderProfile();
@@ -670,8 +743,19 @@
   // RENDER: HOME
   // --------------------------------------------------
   function renderHome() {
-    renderCategories();
-    renderHomeDoctors();
+    const user = currentUser();
+    const role = user ? user.role : 'patient';
+    const isDoctor = role === 'doctor';
+    const isHospital = role === 'hospital';
+
+    $('doctorDashboard').classList.toggle('hidden', !isDoctor);
+    $('hospitalDashboard').classList.toggle('hidden', !isHospital);
+    $('patientCategoriesSection').classList.toggle('hidden', isDoctor || isHospital);
+    $('patientDoctorsSection').classList.toggle('hidden', isDoctor || isHospital);
+
+    if (isDoctor) renderDoctorDashboard();
+    if (isHospital) renderHospitalDashboard();
+    if (!isDoctor && !isHospital) { renderCategories(); renderHomeDoctors(); }
     renderFinance();
   }
 
@@ -1203,6 +1287,22 @@
     err.textContent = '';
     err.classList.remove('show');
 
+    const method = getSelectedPaymentMethod();
+    const payBtn = $('payNowBtn');
+    const originalHTML = payBtn.innerHTML;
+    payBtn.disabled = true;
+    payBtn.innerHTML = '<span class="pay-processing"><span class="spinner"></span> Processing ' + (method === 'card' ? 'card' : method === 'transfer' ? 'bank transfer' : 'USSD') + '...</span>';
+    // Simulate gateway handoff/processing; real gateway integration replaces this block.
+    setTimeout(() => {
+      payBtn.disabled = false;
+      payBtn.innerHTML = originalHTML;
+      completePayment(doc, method);
+    }, 650);
+  }
+
+  function completePayment(doc, method) {
+    const err = $('payError');
+
     // Determine or create booking
     let booking = selectedPayBookingId ? state.bookings.find(b => b.id === selectedPayBookingId) : null;
 
@@ -1218,7 +1318,6 @@
       ) || null;
     }
 
-    const method = getSelectedPaymentMethod();
     const total = doc.price + SERVICE_FEE;
 
     if (booking) {
@@ -1517,6 +1616,329 @@
     showToast('Expense added.', 'success');
   }
 
+
+  // --------------------------------------------------
+  // ROLE DASHBOARDS & MESSAGING
+  // --------------------------------------------------
+  function currentDoctorProfileKey() {
+    const u = currentUser();
+    return u ? normalizeId(u.contact || u.name) : '';
+  }
+
+  function getDoctorProfile() {
+    const key = currentDoctorProfileKey();
+    state.doctorProfiles = state.doctorProfiles || {};
+    if (!state.doctorProfiles[key]) {
+      const u = currentUser();
+      state.doctorProfiles[key] = { name: u ? u.name : 'Doctor', contact: u ? u.contact : '', credentials: '', bio: '', experience: '', specialty: '', hospital: '', availability: 'available', schedule: [] };
+    }
+    return state.doctorProfiles[key];
+  }
+
+  function renderDoctorDashboard() {
+    const profile = getDoctorProfile();
+    const availBtn = $('doctorAvailabilityToggle');
+    if (availBtn) {
+      const available = profile.availability !== 'unavailable';
+      availBtn.textContent = available ? 'Available' : 'Unavailable';
+      availBtn.classList.toggle('off', !available);
+      availBtn.setAttribute('aria-pressed', String(available));
+    }
+
+    const appts = state.bookings.slice().sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const apptList = $('doctorAppointmentsList');
+    if (apptList) {
+      apptList.innerHTML = appts.length ? appts.map(b => `
+        <div class="simple-item">
+          <div>
+            <p class="simple-title">${escapeHTML(b.patientName || 'Patient')} · ${escapeHTML(b.doctorName)}</p>
+            <p class="simple-sub">${escapeHTML(formatDateLong(b.date))} · ${escapeHTML(formatTime12(b.time))} · ${escapeHTML(b.status)}${b.paid ? ' · Paid' : ' · Unpaid'}</p>
+          </div>
+          <div class="simple-actions">
+            ${b.status === 'pending' ? `<button class="btn-sm primary" data-doc-accept="${escapeHTML(b.id)}" type="button">Accept</button><button class="btn-sm danger" data-doc-reject="${escapeHTML(b.id)}" type="button">Reject</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="history-empty">No booked appointments yet.</div>';
+
+      qa('[data-doc-accept]', apptList).forEach(btn => btn.addEventListener('click', () => {
+        const b = state.bookings.find(x => x.id === btn.dataset.docAccept);
+        if (b) { b.status = 'scheduled'; saveState(); renderDoctorDashboard(); renderBookings(); showToast('Appointment accepted.', 'success'); }
+      }));
+      qa('[data-doc-reject]', apptList).forEach(btn => btn.addEventListener('click', () => {
+        const b = state.bookings.find(x => x.id === btn.dataset.docReject);
+        if (b) { b.status = 'cancelled'; saveState(); renderDoctorDashboard(); renderBookings(); showToast('Appointment rejected.'); }
+      }));
+    }
+
+    const schList = $('doctorScheduleList');
+    if (schList) {
+      const slots = Array.isArray(profile.schedule) ? profile.schedule : [];
+      schList.innerHTML = slots.length ? slots.map((sl, i) => `
+        <div class="simple-item">
+          <div><p class="simple-title">${escapeHTML(formatDateLong(sl.date))} · ${escapeHTML(formatTime12(sl.time))}</p><p class="simple-sub">Open for booking</p></div>
+          <div class="simple-actions"><button class="btn-sm danger" data-slot-remove="${i}" type="button">Remove</button></div>
+        </div>
+      `).join('') : '<div class="history-empty">No open slots added.</div>';
+      qa('[data-slot-remove]', schList).forEach(btn => btn.addEventListener('click', () => {
+        profile.schedule.splice(Number(btn.dataset.slotRemove), 1);
+        saveState(); renderDoctorDashboard(); showToast('Slot removed.');
+      }));
+    }
+
+    if ($('docCreds')) $('docCreds').value = profile.credentials || '';
+    if ($('docSpecialty')) $('docSpecialty').value = profile.specialty || '';
+    if ($('docExperience')) $('docExperience').value = profile.experience || '';
+    if ($('docHospital')) $('docHospital').value = profile.hospital || '';
+    if ($('docBio')) $('docBio').value = profile.bio || '';
+    const d = $('scheduleDate'); if (d) d.min = todayISO();
+  }
+
+  function renderHospitalDashboard() {
+    const doctorCount = Object.keys(state.doctorProfiles || {}).length + DOCTORS.length;
+    const consultations = state.bookings.length;
+    const patients = new Set(state.bookings.map(b => normalizeId(b.patientName || 'patient'))).size;
+    const reviews = Array.isArray(state.reviews) ? state.reviews : [];
+    $('adminDoctorsCount').textContent = doctorCount;
+    $('adminConsultsCount').textContent = consultations;
+    $('adminPatientsCount').textContent = patients;
+    $('adminReviewsCount').textContent = reviews.length;
+
+    const logs = $('adminConsultLogs');
+    const recent = state.bookings.slice().sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 8);
+    logs.innerHTML = recent.length ? recent.map(b => `
+      <div class="simple-item">
+        <div><p class="simple-title">${escapeHTML(b.doctorName)} · ${escapeHTML(b.patientName || 'Patient')}</p><p class="simple-sub">${escapeHTML(formatDateLong(b.date))} · ${escapeHTML(b.status)} · ${escapeHTML(formatNaira(b.price))}</p></div>
+      </div>
+    `).join('') : '<div class="history-empty">No consultation logs yet.</div>';
+
+    const revList = $('adminReviewsList');
+    revList.innerHTML = reviews.length ? reviews.map(r => `
+      <div class="simple-item">
+        <div><p class="simple-title">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating)||5)))} ${escapeHTML(r.doctorName || '')}</p><p class="simple-sub">${escapeHTML(r.comment || '')} — ${escapeHTML(formatDateLong(r.date))}</p></div>
+      </div>
+    `).join('') : '<div class="history-empty">No reviews yet.</div>';
+  }
+
+  let activeConversationKey = null;
+
+  function getConversations() {
+    const user = currentUser();
+    if (!user) return [];
+    const convos = [];
+    const seen = {};
+    state.bookings.forEach(b => {
+      const other = user.role === 'doctor'
+        ? (b.patientName || 'Patient')
+        : (b.doctorName || 'Doctor');
+      const key = normalizeId(other);
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      convos.push({ key, name: other, sub: (b.specialty || '') + ' · ' + b.status });
+    });
+    if (!convos.length) {
+      convos.push({ key: normalizeId(user.role === 'doctor' ? 'Patient' : 'CareLink Doctor'), name: user.role === 'doctor' ? 'Patient' : 'CareLink Doctor', sub: 'General consultation' });
+    }
+    return convos;
+  }
+
+  function renderMessages() {
+    const convos = getConversations();
+    const list = $('conversationList');
+    if (list) {
+      list.innerHTML = convos.map(c => `
+        <button type="button" class="convo-btn ${c.key === activeConversationKey ? 'active' : ''}" data-convo="${escapeHTML(c.key)}" data-name="${escapeHTML(c.name)}">
+          <span class="convo-name">${escapeHTML(c.name)}</span>
+          <span class="convo-sub">${escapeHTML(c.sub)}</span>
+        </button>
+      `).join('');
+      qa('[data-convo]', list).forEach(btn => btn.addEventListener('click', () => {
+        activeConversationKey = btn.dataset.convo;
+        $('activeConvoName').textContent = btn.dataset.name;
+        $('activeConvoMeta').textContent = 'Text, voice note, and video call (demo).';
+        renderMessages();
+      }));
+    }
+
+    const thread = $('messagesThread');
+    if (!thread) return;
+    const key = activeConversationKey || (convos[0] && convos[0].key);
+    if (!key) { thread.innerHTML = '<div class="history-empty">No conversation selected.</div>'; return; }
+    const mine = normalizeId(currentUser() ? currentUser().name : 'me');
+    const msgs = (state.messages || []).filter(m => m.conversationKey === key).sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+
+    if (!msgs.length) {
+      thread.innerHTML = '<div class="history-empty">No messages yet. Send a message to confirm or reschedule your appointment.</div>';
+      return;
+    }
+    thread.innerHTML = msgs.map(m => {
+      const isMine = normalizeId(m.senderName) === mine;
+      let body = `<div class="msg-meta">${escapeHTML(m.senderName || 'Unknown')} · ${escapeHTML(formatDateTime(m.createdAt))}</div><div class="msg-text">${escapeHTML(m.text || '')}</div>`;
+      if (m.type === 'voice') body += `<audio class="msg-audio" controls src="${escapeHTML(m.audioData || '')}"></audio>`;
+      if (m.type === 'video') body += `<div class="pill-soft">Video call ${escapeHTML(m.text || '')}</div>`;
+      return `<div class="msg-bubble ${isMine ? 'mine' : ''}">${body}</div>`;
+    }).join('');
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function sendMessage(text, type, extra) {
+    const convos = getConversations();
+    const key = activeConversationKey || (convos[0] && convos[0].key);
+    if (!key) { showToast('Select a conversation first.', 'error'); return; }
+    const user = currentUser();
+    const convo = convos.find(c => c.key === key) || convos[0];
+    state.messages = state.messages || [];
+    state.messages.push({
+      id: uid('msg'),
+      conversationKey: key,
+      senderName: user ? user.name : 'User',
+      recipientName: convo ? convo.name : '',
+      text: text || '',
+      type: type || 'text',
+      createdAt: new Date().toISOString(),
+      audioData: extra && extra.audioData ? extra.audioData : null,
+      extra: extra || null
+    });
+    saveState();
+    renderMessages();
+  }
+
+  function handleMessageSubmit(e) {
+    e.preventDefault();
+    const input = $('messageInput');
+    const text = input.value.trim();
+    if (!text) return;
+    sendMessage(text, 'text');
+    input.value = '';
+  }
+
+  function handleProfileSave(e) {
+    e.preventDefault();
+    const profile = getDoctorProfile();
+    profile.credentials = $('docCreds').value.trim();
+    profile.specialty = $('docSpecialty').value.trim();
+    profile.experience = $('docExperience').value.trim();
+    profile.hospital = $('docHospital').value.trim();
+    profile.bio = $('docBio').value.trim();
+    saveState();
+    $('doctorProfileMsg').textContent = 'Profile saved.';
+    $('doctorProfileMsg').classList.add('show');
+    showToast('Doctor profile saved.', 'success');
+  }
+
+  function handleScheduleAdd(e) {
+    e.preventDefault();
+    const profile = getDoctorProfile();
+    const date = $('scheduleDate').value;
+    const time = $('scheduleTime').value;
+    if (!date || !time) { showToast('Choose a date and time.', 'error'); return; }
+    profile.schedule = Array.isArray(profile.schedule) ? profile.schedule : [];
+    profile.schedule.push({ date, time });
+    saveState();
+    $('scheduleDate').value = '';
+    $('scheduleTime').value = '';
+    renderDoctorDashboard();
+    showToast('Open slot added.', 'success');
+  }
+
+  function toggleDoctorAvailability() {
+    const profile = getDoctorProfile();
+    profile.availability = profile.availability === 'available' ? 'unavailable' : 'available';
+    saveState();
+    renderDoctorDashboard();
+    showToast('Availability updated to ' + profile.availability + '.', 'success');
+  }
+
+  function openVideoModal() {
+    const convos = getConversations();
+    const key = activeConversationKey || (convos[0] && convos[0].key);
+    const convo = convos.find(c => c.key === key) || convos[0];
+    $('videoModalTitle').textContent = 'Video call with ' + (convo ? convo.name : 'patient/doctor');
+    $('videoModalMeta').textContent = 'Demo call interface. Camera preview works; full two-way calling needs a signaling service.';
+    $('videoPlaceholder').classList.remove('hidden');
+    openModal('videoModal');
+  }
+
+  let voiceRecorder = null;
+  let voiceChunks = [];
+
+  async function startVoiceNote() {
+    if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') {
+      showToast('Voice notes are not supported in this browser.', 'error');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceChunks = [];
+      voiceRecorder = new MediaRecorder(stream);
+      voiceRecorder.ondataavailable = (e) => { if (e.data && e.data.size) voiceChunks.push(e.data); };
+      voiceRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(voiceChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          sendMessage('Voice note', 'voice', { audioData: String(reader.result || '') });
+          $('voiceRecorderBar').classList.add('hidden');
+        };
+        reader.readAsDataURL(blob);
+      };
+      voiceRecorder.start();
+      $('voiceRecorderBar').classList.remove('hidden');
+      $('voiceRecorderStatus').textContent = 'Recording... tap Send voice note when done.';
+    } catch (err) {
+      showToast('Could not access microphone.', 'error');
+    }
+  }
+
+  function stopVoiceNote(send) {
+    if (voiceRecorder && voiceRecorder.state !== 'inactive') {
+      voiceRecorder.onstop = null;
+      const stream = voiceRecorder.stream;
+      voiceRecorder.onstop = () => {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (send) {
+          const blob = new Blob(voiceChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            sendMessage('Voice note', 'voice', { audioData: String(reader.result || '') });
+            $('voiceRecorderBar').classList.add('hidden');
+          };
+          reader.readAsDataURL(blob);
+        } else {
+          $('voiceRecorderBar').classList.add('hidden');
+        }
+      };
+      voiceRecorder.stop();
+    } else {
+      $('voiceRecorderBar').classList.add('hidden');
+    }
+  }
+
+  let mediaStream = null;
+  async function startVideoCall() {
+    const video = $('videoSelf');
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      video.srcObject = mediaStream;
+      video.classList.remove('hidden');
+      $('videoPlaceholder').classList.add('hidden');
+      $('videoStatusText').textContent = 'Camera active.';
+      showToast('Camera and microphone started.', 'success');
+    } catch (err) {
+      $('videoStatusText').textContent = 'Camera/mic unavailable: ' + (err && err.message ? err.message : 'permission denied');
+      showToast('Could not access camera/microphone.', 'error');
+    }
+  }
+
+  function endVideoCall() {
+    if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+    const video = $('videoSelf');
+    if (video) { video.srcObject = null; video.classList.add('hidden'); }
+    $('videoPlaceholder').classList.remove('hidden');
+    closeModal('videoModal');
+    sendMessage('Video call ended', 'video');
+    showToast('Video call ended and logged.');
+  }
+
   // --------------------------------------------------
   // EVENTS / WIRING
   // --------------------------------------------------
@@ -1525,6 +1947,28 @@
     qa('.role-tab').forEach(btn => {
       btn.addEventListener('click', () => setActiveRole(btn.dataset.role));
     });
+
+    // Auth mode
+    qa('.auth-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setAuthMode(btn.dataset.authMode));
+    });
+    const switchLink = $('authSwitchLink');
+    if (switchLink) switchLink.addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+
+    function bindPasswordToggle(btnId, inputId) {
+      const btn = $(btnId);
+      const input = $(inputId);
+      if (!btn || !input) return;
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    }
+    bindPasswordToggle('togglePassword', 'loginPassword');
+    bindPasswordToggle('togglePasswordConfirm', 'loginPasswordConfirm');
 
     // Login
     $('loginForm').addEventListener('submit', handleLogin);
@@ -1603,6 +2047,22 @@
     $('confirmModal').addEventListener('click', (e) => {
       if (e.target === $('confirmModal')) resolveConfirm(false);
     });
+
+    // Doctor dashboard events
+    const avail = $('doctorAvailabilityToggle'); if (avail) avail.addEventListener('click', toggleDoctorAvailability);
+    const docProfileForm = $('doctorProfileForm'); if (docProfileForm) docProfileForm.addEventListener('submit', handleProfileSave);
+    const scheduleForm = $('scheduleForm'); if (scheduleForm) scheduleForm.addEventListener('submit', handleScheduleAdd);
+
+    // Messaging events
+    const messageForm = $('messageForm'); if (messageForm) messageForm.addEventListener('submit', handleMessageSubmit);
+    const voiceBtn = $('startVoiceNoteBtn'); if (voiceBtn) voiceBtn.addEventListener('click', startVoiceNote);
+    const stopVoiceBtn = $('stopVoiceNoteBtn'); if (stopVoiceBtn) stopVoiceBtn.addEventListener('click', () => stopVoiceNote(true));
+    const cancelVoiceBtn = $('cancelVoiceNoteBtn'); if (cancelVoiceBtn) cancelVoiceBtn.addEventListener('click', () => stopVoiceNote(false));
+    const videoBtn = $('startVideoCallBtn'); if (videoBtn) videoBtn.addEventListener('click', openVideoModal);
+    const startCallBtn = $('startCallBtn'); if (startCallBtn) startCallBtn.addEventListener('click', startVideoCall);
+    const endCallBtn = $('endCallBtn'); if (endCallBtn) endCallBtn.addEventListener('click', endVideoCall);
+    const closeVideoBtn = $('closeVideoModal'); if (closeVideoBtn) closeVideoBtn.addEventListener('click', () => { endVideoCall(); });
+    const videoModal = $('videoModal'); if (videoModal) videoModal.addEventListener('click', (e) => { if (e.target === videoModal) endVideoCall(); });
 
     // Payment method radios (visual active class)
     qa('input[name="payMethod"]').forEach(radio => {
