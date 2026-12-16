@@ -2,1014 +2,418 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AFRICARE - Healthcare Platform</title>
-  <meta name="description" content="AFRICARE connects patients, doctors, and hospitals for easy booking and consultations." />
+  <meta name="description" content="AFRICARE connects patients, doctors and hospitals for appointments, consultations and payments." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Logo sprite: transparent globe, green Africa, health plus -->
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="africare-logo" viewBox="0 0 64 64">
+      <defs>
+        <clipPath id="globeClip">
+          <circle cx="32" cy="32" r="27" />
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#65D99A" stroke-width="1.6" opacity="0.9" />
+      <g clip-path="url(#globeClip)" fill="none" stroke="#9EE9C4" stroke-width="0.9" opacity="0.45">
+        <ellipse cx="32" cy="32" rx="27" ry="10" />
+        <ellipse cx="32" cy="32" rx="27" ry="18" />
+        <ellipse cx="32" cy="32" rx="10" ry="27" />
+        <path d="M5 32h54M32 5v54" />
+      </g>
+      <path d="M29 13.5 32 13 34.5 14.5 36.5 14 38.5 15.5 40.5 16 41.8 18 43 18.5 43.8 20.8 45.3 21.8 46 24 44.5 26 45 28.5 43.5 30.5 43.8 32.5 42 34.5 41.3 37 39.8 39.5 39 42.5 37.5 45 36 47.5 34.5 49.2 32.8 48 31.5 45.5 30.5 43 29 41.5 27.5 42.8 26 42 24 40.5 22.5 38.5 21 36.8 19.5 36.2 17.5 34.5 16.5 32.5 15 Z" fill="#3FCB76" />
+      <path d="M45 38.5 46.5 37.5 47.5 39.5 46.5 42 45 42.8 44.5 40.5 Z" fill="#3FCB76" />
+      <rect x="30.2" y="25.2" width="3.6" height="13.6" rx="1.2" fill="#F4FFF8" />
+      <rect x="25.2" y="30.2" width="13.6" height="3.6" rx="1.2" fill="#F4FFF8" />
+      <path d="M18 18a20 20 0 0 1 20-6" fill="none" stroke="#E6FFF3" stroke-width="1.5" stroke-linecap="round" opacity="0.35" />
+    </symbol>
+  </svg>
+
   <div class="app-bg" aria-hidden="true">
-    <div class="bg-orb orb-a"></div>
-    <div class="bg-orb orb-b"></div>
-    <div class="bg-grid"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grid"></div>
   </div>
 
-  <!-- ==================== LOGIN VIEW ==================== -->
+  <!-- ==================== LOGIN ==================== -->
   <section id="loginView" class="login-view">
     <div class="login-shell">
       <div class="brand-panel">
-        <div class="brand-panel-top">
-          <div class="logo-lockup">
-            <div class="logo-mark" aria-hidden="true">
-              <svg viewBox="0 0 64 64" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AFRICARE logo">
-                <defs>
-                  <radialGradient id="globeGrad" cx="35%" cy="30%" r="75%">
-                    <stop offset="0%" stop-color="#1F6A54"/>
-                    <stop offset="100%" stop-color="#0D3B2E"/>
-                  </radialGradient>
-                  <clipPath id="globeClip">
-                    <circle cx="32" cy="32" r="26"/>
-                  </clipPath>
-                </defs>
-                <!-- Globe outline (transparent background) -->
-                <circle cx="32" cy="32" r="28" fill="none" stroke="#7ED9A8" stroke-width="1.4" opacity="0.85"/>
-                <!-- Globe latitude/longitude lines -->
-                <g clip-path="url(#globeClip)" stroke="#A8EBC6" stroke-width="0.8" opacity="0.35">
-                  <ellipse cx="32" cy="32" rx="26" ry="10"/>
-                  <ellipse cx="32" cy="32" rx="26" ry="18"/>
-                  <ellipse cx="32" cy="32" rx="10" ry="26"/>
-                  <line x1="6" y1="32" x2="58" y2="32"/>
-                  <line x1="32" y1="6" x2="32" y2="58"/>
-                </g>
-                <!-- Africa silhouette (simplified, centered) -->
-                <g clip-path="url(#globeClip)">
-                  <path d="M30.5 14.5 L33 14 L35.2 15.2 L36.8 14.8 L38.5 16.2 L40.2 16.5 L41.5 18.2 L42.8 18.5 L43.5 20.5 L44.8 21.5 L45.5 23.5 L44.2 25.2 L44.8 27.5 L43.5 29.5 L43.8 31.5 L42.2 33.5 L41.5 36.2 L40.2 38.5 L39.5 41.5 L38.2 44.2 L36.8 46.8 L35.2 48.5 L33.8 47.5 L32.8 45.2 L32 42.5 L30.5 41.2 L29.2 42.5 L27.8 41.8 L27.2 39.5 L26.2 37.5 L25.5 35.2 L24.2 33.8 L22.5 32.5 L21.2 30.5 L20.5 28.2 L21.2 26.5 L20.2 24.8 L21 22.5 L22.5 21.5 L23.2 19.8 L25 18.8 L26.2 17.2 L27.8 16.8 L28.5 15.2 Z"
-                    fill="#46C97A"/>
-                  <!-- Madagascar hint -->
-                  <path d="M44.8 38.5 L46.2 37.5 L47 39.2 L46.2 41.5 L44.8 42.2 L44.2 40.2 Z" fill="#46C97A"/>
-                  <!-- Soft highlight on Africa -->
-                  <path d="M30.5 14.5 L33 14 L35.2 15.2 L36.8 14.8 L38.5 16.2 L40.2 16.5 L41.5 18.2 L42 19.5 L39 19 L35 20 L32 22 L29 21 L27 19 L27.8 16.8 L28.5 15.2 Z" fill="#8BE6B0" opacity="0.35"/>
-                </g>
-                <!-- Plus sign (health) in center of Africa -->
-                <g filter="url(#plusShadow)">
-                  <rect x="30.2" y="26.2" width="3.6" height="11.6" rx="1.2" fill="#F4FFF8"/>
-                  <rect x="26.2" y="30.2" width="11.6" height="3.6" rx="1.2" fill="#F4FFF8"/>
-                </g>
-                <defs>
-                  <filter id="plusShadow" x="24" y="24" width="16" height="16" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                    <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#062A1E" flood-opacity="0.35"/>
-                  </filter>
-                </defs>
-                <!-- Outer shine -->
-                <path d="M18 18 A20 20 0 0 1 42 14" stroke="#D9FFF0" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
-              </svg>
-            </div>
-            <div class="logo-wordmark">
-              <span class="logo-name">AFRI<span class="logo-accent">CARE</span></span>
-              <span class="logo-tagline">Health for everyone</span>
-            </div>
+        <div class="brand-top">
+          <svg class="logo-lg" aria-hidden="true"><use href="#africare-logo"></use></svg>
+          <div>
+            <p class="wordmark">AFRI<span>CARE</span></p>
+            <p class="tagline">Health for everyone</p>
           </div>
         </div>
-
         <p class="eyebrow">A connected healthcare platform</p>
-        <h1>Quality care, <span class="accent-word">closer</span> to you.</h1>
-        <p class="brand-copy">
-          Book appointments, consult trusted doctors, and manage healthcare in one simple place.
-          Built for patients, doctors, and hospital teams across Africa.
-        </p>
+        <h1>Quality care, <span>closer</span> to you.</h1>
+        <p class="brand-copy">Book appointments, consult trusted doctors and manage healthcare in one simple place.</p>
         <div class="brand-stats">
-          <div class="stat-card">
-            <span class="stat-num">24/7</span>
-            <span class="stat-label">Access to care</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num">3</span>
-            <span class="stat-label">Login portals</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num">Safe</span>
-            <span class="stat-label">Secure records</span>
-          </div>
+          <div><strong>24/7</strong><span>Access to care</span></div>
+          <div><strong>3</strong><span>User portals</span></div>
+          <div><strong>Safe</strong><span>Local demo data</span></div>
         </div>
-        <div class="brand-note">
-          <div class="note-dot"></div>
-          <p>Demo app: use any name and password to sign in.</p>
-        </div>
+        <p class="brand-note">Demo: use any email/phone and password. Accounts are saved on this device only.</p>
       </div>
 
       <div class="login-card">
-        <div class="login-card-top">
+        <div class="login-head">
           <p class="eyebrow">Welcome</p>
-          <h2>Sign in to AFRICARE</h2>
-          <p class="muted">Choose your role and continue.</p>
+          <h2 id="loginTitle">Sign in to AFRICARE</h2>
+          <p class="muted" id="loginSub">Choose your portal and continue.</p>
+        </div>
+
+        <div id="ownerBanner" class="owner-banner hidden">
+          <span class="pill green">Owner access</span>
+          <p class="muted small">Private owner sign-in. Not visible to patients, doctors or hospitals.</p>
+          <button type="button" class="link-btn" id="ownerExitBtn">Back to normal login</button>
+        </div>
+
+        <div class="auth-switch" id="authSwitch">
+          <button type="button" class="auth-btn active" data-auth="login">Sign in</button>
+          <button type="button" class="auth-btn" data-auth="signup">Create account</button>
         </div>
 
         <div class="role-tabs" id="roleTabs">
-          <button class="role-tab active" data-role="patient" type="button">
-            <span class="role-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-            <span class="role-tab-text">
-              <strong>Patient</strong>
-              <small>Customer</small>
-            </span>
-          </button>
-          <button class="role-tab" data-role="doctor" type="button">
-            <span class="role-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18"/><path d="M6 3v4"/><path d="M18 3v4"/><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
-            </span>
-            <span class="role-tab-text">
-              <strong>Doctor</strong>
-              <small>Provider</small>
-            </span>
-          </button>
-          <button class="role-tab" data-role="hospital" type="button">
-            <span class="role-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M10 10h4"/><path d="M12 8v4"/></svg>
-            </span>
-            <span class="role-tab-text">
-              <strong>Hospital</strong>
-              <small>General</small>
-            </span>
-          </button>
+          <button type="button" class="role-tab active" data-role="patient"><span>👤</span><strong>Patient</strong><small>Customer</small></button>
+          <button type="button" class="role-tab" data-role="doctor"><span>🩺</span><strong>Doctor</strong><small>Provider</small></button>
+          <button type="button" class="role-tab" data-role="hospital"><span>🏥</span><strong>Hospital</strong><small>General</small></button>
         </div>
 
-        <div id="ownerModeBanner" class="owner-mode-banner hidden" aria-live="polite">
-          <div class="owner-mode-badge">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
-            <span>Owner access</span>
-          </div>
-          <p class="muted small">Private owner sign-in. This page is not shown to patients, doctors, or hospitals.</p>
-          <button type="button" class="link-btn owner-back-link" id="ownerBackLink">Back to normal login</button>
-        </div>
-
-        <form id="loginForm" class="login-form" novalidate>
-          <div class="auth-mode-switch" id="authModeSwitch">
-            <button type="button" class="auth-mode-btn active" data-auth-mode="login">Sign in</button>
-            <button type="button" class="auth-mode-btn" data-auth-mode="signup">Create account</button>
-          </div>
-
+        <form id="loginForm" class="form" novalidate>
           <label class="field" id="nameField">
             <span>Full name</span>
-            <input type="text" id="loginName" placeholder="e.g. Amina Yusuf" autocomplete="name" />
+            <input id="authName" type="text" placeholder="e.g. Amina Yusuf" autocomplete="name">
           </label>
           <label class="field">
-            <span id="idLabel">Email or phone</span>
-            <input type="text" id="loginId" placeholder="e.g. amina@example.com" autocomplete="username" />
+            <span id="contactLabel">Email or phone</span>
+            <input id="authContact" type="text" placeholder="e.g. amina@example.com" autocomplete="username">
           </label>
           <label class="field">
             <span>Password</span>
             <div class="password-wrap">
-              <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
-              <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
+              <input id="authPassword" type="password" placeholder="Enter your password" autocomplete="current-password">
+              <button type="button" class="password-btn" id="showPasswordBtn" aria-label="Show password">Show</button>
             </div>
           </label>
-          <label class="field hidden" id="confirmPasswordField">
+          <label class="field hidden" id="confirmField">
             <span>Confirm password</span>
             <div class="password-wrap">
-              <input type="password" id="loginPasswordConfirm" placeholder="Re-enter your password" autocomplete="new-password" />
-              <button type="button" class="password-toggle" id="togglePasswordConfirm" aria-label="Show password" aria-pressed="false">Show</button>
+              <input id="authConfirm" type="password" placeholder="Re-enter your password" autocomplete="new-password">
+              <button type="button" class="password-btn" id="showConfirmBtn" aria-label="Show password">Show</button>
             </div>
           </label>
-          <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
-          <button type="submit" class="btn-primary btn-full" id="loginBtn">
-            <span id="loginBtnText">Sign in</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+          <p id="authError" class="form-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="btn primary full" id="authSubmitBtn">Sign in</button>
         </form>
 
-        <p class="auth-switch-copy" id="authSwitchCopy">Don't have an account? <button type="button" class="link-btn inline-link" id="authSwitchLink">Create one</button></p>
-        <p class="login-footnote">Demo app: accounts are saved on this device only. No real payments are processed.</p>
+        <p class="auth-foot" id="authFoot">Don't have an account? <button type="button" class="link-btn" id="authFootLink">Create one</button></p>
+        <p class="fine-print">No real payments are processed in this demo.</p>
       </div>
     </div>
   </section>
 
-  <!-- ==================== APP VIEW ==================== -->
+  <!-- ==================== APP ==================== -->
   <div id="appView" class="app-view hidden">
-    <div class="mobile-sidebar-overlay" id="sidebarOverlay"></div>
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <div class="logo-mark small" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="globeGrad2" cx="35%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#1F6A54"/>
-                <stop offset="100%" stop-color="#0D3B2E"/>
-              </radialGradient>
-              <clipPath id="globeClip2"><circle cx="32" cy="32" r="26"/></clipPath>
-            </defs>
-            <circle cx="32" cy="32" r="28" fill="none" stroke="#7ED9A8" stroke-width="1.4" opacity="0.85"/>
-            <g clip-path="url(#globeClip2)" stroke="#A8EBC6" stroke-width="0.8" opacity="0.35">
-              <ellipse cx="32" cy="32" rx="26" ry="10"/>
-              <ellipse cx="32" cy="32" rx="26" ry="18"/>
-              <ellipse cx="32" cy="32" rx="10" ry="26"/>
-              <line x1="6" y1="32" x2="58" y2="32"/>
-              <line x1="32" y1="6" x2="32" y2="58"/>
-            </g>
-            <g clip-path="url(#globeClip2)">
-              <path d="M30.5 14.5 L33 14 L35.2 15.2 L36.8 14.8 L38.5 16.2 L40.2 16.5 L41.5 18.2 L42.8 18.5 L43.5 20.5 L44.8 21.5 L45.5 23.5 L44.2 25.2 L44.8 27.5 L43.5 29.5 L43.8 31.5 L42.2 33.5 L41.5 36.2 L40.2 38.5 L39.5 41.5 L38.2 44.2 L36.8 46.8 L35.2 48.5 L33.8 47.5 L32.8 45.2 L32 42.5 L30.5 41.2 L29.2 42.5 L27.8 41.8 L27.2 39.5 L26.2 37.5 L25.5 35.2 L24.2 33.8 L22.5 32.5 L21.2 30.5 L20.5 28.2 L21.2 26.5 L20.2 24.8 L21 22.5 L22.5 21.5 L23.2 19.8 L25 18.8 L26.2 17.2 L27.8 16.8 L28.5 15.2 Z" fill="#46C97A"/>
-              <path d="M44.8 38.5 L46.2 37.5 L47 39.2 L46.2 41.5 L44.8 42.2 L44.2 40.2 Z" fill="#46C97A"/>
-            </g>
-            <rect x="30.2" y="26.2" width="3.6" height="11.6" rx="1.2" fill="#F4FFF8"/>
-            <rect x="26.2" y="30.2" width="11.6" height="3.6" rx="1.2" fill="#F4FFF8"/>
-          </svg>
-        </div>
-        <div class="logo-wordmark compact">
-          <span class="logo-name">AFRI<span class="logo-accent">CARE</span></span>
-          <span class="logo-tagline">Health for everyone</span>
-        </div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand">
+        <svg class="logo-sm" aria-hidden="true"><use href="#africare-logo"></use></svg>
+        <div><p class="wordmark">AFRI<span>CARE</span></p><p class="tagline">Healthcare</p></div>
       </div>
 
       <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-page="home">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
-          <span>Home</span>
-        </button>
-        <button class="nav-item" data-page="search">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <span>Search</span>
-        </button>
-        <button class="nav-item" data-page="bookings">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
-          <span>Bookings</span>
-        </button>
-        <button class="nav-item" data-page="payment">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
-          <span>Payment</span>
-        </button>
-        <button class="nav-item" data-page="profile">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg></span>
-          <span>Profile</span>
-        </button>
-        <button class="nav-item owner-only-nav hidden" data-page="finance" id="financeNavItem">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-7"/></svg></span>
-          <span>Finance</span>
-        </button>
+        <button type="button" class="nav-item active" data-page="home"><span>⌂</span> Home</button>
+        <button type="button" class="nav-item" data-page="search" data-roles="patient"><span>⌕</span> Search</button>
+        <button type="button" class="nav-item" data-page="bookings"><span>▦</span> Bookings</button>
+        <button type="button" class="nav-item" data-page="payment" data-roles="patient"><span>▤</span> Payment</button>
+        <button type="button" class="nav-item" data-page="finance" data-roles="owner"><span>↗</span> Finance</button>
+        <button type="button" class="nav-item" data-page="profile"><span>◉</span> Profile</button>
       </nav>
 
-      <div class="sidebar-foot">
-        <div class="sidebar-user">
-          <div class="avatar small" id="sidebarAvatar">U</div>
-          <div class="sidebar-user-meta">
-            <p class="sidebar-user-name" id="sidebarUserName">User</p>
-            <p class="sidebar-user-role" id="sidebarUserRole">Patient</p>
-          </div>
-        </div>
-        <button class="btn-ghost logout-btn" id="logoutBtnSide" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>Log out</span>
-        </button>
+      <div class="side-foot">
+        <div class="side-user"><div class="avatar small" id="sideAvatar">U</div><div><strong id="sideName">User</strong><small id="sideRole">Patient</small></div></div>
+        <button type="button" class="btn ghost full" id="logoutSideBtn">Log out</button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" type="button">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <div>
-            <p class="page-kicker" id="pageKicker">Welcome</p>
-            <h2 class="page-title" id="pageTitle">Home</h2>
-          </div>
+          <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+          <div><p class="kicker" id="pageKicker">Welcome</p><h2 class="page-title" id="pageTitle">Home</h2></div>
         </div>
         <div class="topbar-right">
-          <div class="role-pill" id="rolePill">Patient</div>
-          <button class="avatar-btn" id="avatarBtn" data-page-target="profile" aria-label="Open profile" type="button">
-            <span class="avatar" id="topAvatar">U</span>
-          </button>
+          <span class="pill green" id="rolePill">Patient</span>
+          <button type="button" class="avatar-btn" data-page="profile" aria-label="Open profile"><span class="avatar" id="topAvatar">U</span></button>
         </div>
       </header>
 
       <div class="content">
-
-        <!-- ========== HOME PAGE ========== -->
+        <!-- HOME -->
         <section id="page-home" class="page active">
-          <div class="hero-banner">
-            <div class="hero-text">
-              <p class="eyebrow">Your health, your schedule</p>
-              <h3 id="heroGreeting">Find the right doctor, <span class="accent-word">faster</span>.</h3>
-              <p class="hero-sub" id="heroSub">Browse trusted specialists, check availability, and book a consultation in minutes.</p>
+          <div class="hero">
+            <div>
+              <p class="eyebrow light" id="heroKicker">Your health, your schedule</p>
+              <h3 id="heroTitle">Find the right doctor, <span>faster</span>.</h3>
+              <p id="heroText">Browse trusted specialists, check availability and book a consultation in minutes.</p>
               <div class="hero-actions">
-                <button class="btn-primary" id="heroSearchBtn" type="button">
-                  <span>Find a doctor</span>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </button>
-                <button class="btn-secondary" id="heroBookingsBtn" type="button">View bookings</button>
+                <button type="button" class="btn light" id="heroPrimaryBtn">Find a doctor</button>
+                <button type="button" class="btn outline-light" id="heroSecondaryBtn">View bookings</button>
               </div>
             </div>
-            <div class="hero-visual" aria-hidden="true">
-              <div class="hero-card-mock">
-                <div class="mock-row">
-                  <div class="mock-avatar"></div>
-                  <div class="mock-lines">
-                    <span class="mock-line w80"></span>
-                    <span class="mock-line w50"></span>
-                  </div>
-                  <span class="mock-badge">Available</span>
-                </div>
-                <div class="mock-row">
-                  <div class="mock-avatar alt"></div>
-                  <div class="mock-lines">
-                    <span class="mock-line w70"></span>
-                    <span class="mock-line w40"></span>
-                  </div>
-                  <span class="mock-badge soft">Top rated</span>
-                </div>
-                <div class="mock-calendar">
-                  <div class="mock-cal-head">
-                    <span class="mock-line w30"></span>
-                    <span class="mock-line w20"></span>
-                  </div>
-                  <div class="mock-cal-grid">
-                    <span></span><span></span><span class="active"></span><span></span><span></span><span></span><span></span>
-                  </div>
-                </div>
-              </div>
+            <div class="hero-art" aria-hidden="true">
+              <svg><use href="#africare-logo"></use></svg>
             </div>
           </div>
 
-          <div class="section-block role-panel hidden" id="doctorDashboard">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Doctor dashboard</p>
-                <h3>Your workspace</h3>
-                <p class="muted">Manage appointments, availability, schedule, and patient messages.</p>
-              </div>
-              <div class="doctor-availability">
-                <span class="muted small">Availability</span>
-                <button type="button" class="status-toggle" id="doctorAvailabilityToggle" aria-pressed="true">Available</button>
-              </div>
+          <!-- Doctor dashboard -->
+          <div id="doctorDashboard" class="block hidden">
+            <div class="block-head row">
+              <div><p class="eyebrow">Doctor dashboard</p><h3>Your workspace</h3><p class="muted">Manage appointments, schedule and availability.</p></div>
+              <button type="button" class="pill toggle" id="availabilityBtn" aria-pressed="true">Available</button>
             </div>
-            <div class="dashboard-grid">
-              <div class="panel-card">
-                <div class="panel-card-head row"><div><h4>Booked appointments</h4><p class="muted small">Accept or reject requests.</p></div></div>
-                <div class="simple-list" id="doctorAppointmentsList"></div>
+            <div class="two-col">
+              <div class="card">
+                <div class="card-head"><h4>Booked appointments</h4><p class="muted small">Accept or reject requests.</p></div>
+                <div id="doctorAppointments" class="simple-list"></div>
               </div>
-              <div class="panel-card">
-                <div class="panel-card-head row"><div><h4>Schedule & consultation times</h4><p class="muted small">Add open slots patients can see.</p></div></div>
-                <form id="scheduleForm" class="schedule-form" novalidate>
-                  <label class="field"><span>Date</span><input type="date" id="scheduleDate"></label>
-                  <label class="field"><span>Time</span><input type="time" id="scheduleTime"></label>
-                  <button type="submit" class="btn-secondary btn-small">Add slot</button>
+              <div class="card">
+                <div class="card-head"><h4>Consultation schedule</h4><p class="muted small">Add open slots.</p></div>
+                <form id="scheduleForm" class="inline-form">
+                  <label class="field"><span>Date</span><input id="slotDate" type="date"></label>
+                  <label class="field"><span>Time</span><input id="slotTime" type="time"></label>
+                  <button type="submit" class="btn secondary small">Add slot</button>
                 </form>
-                <div class="simple-list" id="doctorScheduleList"></div>
+                <div id="doctorSlots" class="simple-list"></div>
               </div>
             </div>
-            <div class="panel-card" style="margin-top:20px;">
-              <div class="panel-card-head row"><div><h4>Doctor onboarding profile</h4><p class="muted small">Credentials, biography, experience, specialty, and hospital affiliation.</p></div></div>
-              <form id="doctorProfileForm" class="profile-form-grid" novalidate>
-                <label class="field"><span>Credentials</span><input type="text" id="docCreds" placeholder="e.g. MBBS, FWACP"></label>
-                <label class="field"><span>Specialty category</span><input type="text" id="docSpecialty" placeholder="e.g. Cardiology"></label>
-                <label class="field"><span>Years of experience</span><input type="text" id="docExperience" placeholder="e.g. 10 years"></label>
-                <label class="field"><span>Hospital affiliation</span><input type="text" id="docHospital" placeholder="e.g. Lagos City Clinic"></label>
-                <label class="field full"><span>Biography</span><textarea id="docBio" rows="3" placeholder="Short professional bio"></textarea></label>
-                <div class="form-actions-row"><p id="doctorProfileMsg" class="form-error" aria-live="polite"></p><button type="submit" class="btn-primary btn-small">Save profile</button></div>
+            <div class="card mt">
+              <div class="card-head"><h4>Doctor onboarding</h4><p class="muted small">Credentials, bio, experience, specialty and hospital.</p></div>
+              <form id="doctorProfileForm" class="form-grid">
+                <label class="field"><span>Credentials</span><input id="docCredentials" placeholder="e.g. MBBS, FWACP"></label>
+                <label class="field"><span>Specialty</span><input id="docSpecialty" placeholder="e.g. Cardiology"></label>
+                <label class="field"><span>Experience</span><input id="docExperience" placeholder="e.g. 10 years"></label>
+                <label class="field"><span>Hospital</span><input id="docHospital" placeholder="e.g. Lagos City Clinic"></label>
+                <label class="field span-2"><span>Biography</span><textarea id="docBio" rows="3" placeholder="Short professional biography"></textarea></label>
+                <div class="span-2 right"><button type="submit" class="btn primary small">Save profile</button></div>
               </form>
             </div>
           </div>
 
-          <div class="section-block role-panel hidden" id="hospitalDashboard">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Hospital administration</p>
-                <h3>Overview</h3>
-                <p class="muted">Administrative metrics for your hospital.</p>
-              </div>
+          <!-- Hospital dashboard -->
+          <div id="hospitalDashboard" class="block hidden">
+            <div class="block-head"><p class="eyebrow">Hospital administration</p><h3>Overview</h3><p class="muted">Administrative metrics and activity.</p></div>
+            <div class="stat-grid">
+              <div class="stat-card"><strong id="adminDoctors">0</strong><span>Registered doctors</span></div>
+              <div class="stat-card"><strong id="adminConsultations">0</strong><span>Consultations</span></div>
+              <div class="stat-card"><strong id="adminPatients">0</strong><span>Patients</span></div>
+              <div class="stat-card"><strong id="adminReviews">0</strong><span>Patient reviews</span></div>
             </div>
-            <div class="summary-stats admin-stats">
-              <div class="summary-stat"><span class="summary-num" id="adminDoctorsCount">0</span><span class="summary-label">Registered doctors</span></div>
-              <div class="summary-stat"><span class="summary-num" id="adminConsultsCount">0</span><span class="summary-label">Consultations</span></div>
-              <div class="summary-stat"><span class="summary-num" id="adminPatientsCount">0</span><span class="summary-label">Patients</span></div>
-              <div class="summary-stat"><span class="summary-num" id="adminReviewsCount">0</span><span class="summary-label">Reviews</span></div>
-            </div>
-            <div class="dashboard-grid" style="margin-top:20px;">
-              <div class="panel-card">
-                <div class="panel-card-head"><h4>Consultation history logs</h4><p class="muted small">Recent consultation activity.</p></div>
-                <div class="simple-list" id="adminConsultLogs"></div>
-              </div>
-              <div class="panel-card">
-                <div class="panel-card-head"><h4>Patient reviews & feedback</h4><p class="muted small">What patients are saying.</p></div>
-                <div class="simple-list" id="adminReviewsList"></div>
-              </div>
+            <div class="two-col mt">
+              <div class="card"><div class="card-head"><h4>Consultation history</h4><p class="muted small">Recent activity.</p></div><div id="adminLogs" class="simple-list"></div></div>
+              <div class="card"><div class="card-head"><h4>Patient reviews</h4><p class="muted small">Feedback from patients.</p></div><div id="adminFeedback" class="simple-list"></div></div>
             </div>
           </div>
 
-          <div class="section-block" id="patientCategoriesSection">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Browse by specialty</p>
-                <h3>Doctor categories</h3>
-              </div>
+          <!-- Patient home -->
+          <div id="patientHome">
+            <div class="block">
+              <div class="block-head"><p class="eyebrow">Browse by specialty</p><h3>Doctor categories</h3></div>
+              <div id="categoryGrid" class="category-grid"></div>
             </div>
-            <div class="category-grid" id="categoryGrid"></div>
-          </div>
-
-          <div class="section-block" id="patientDoctorsSection">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Trusted professionals</p>
-                <h3>Top doctors</h3>
+            <div class="block">
+              <div class="block-head row">
+                <div><p class="eyebrow">Trusted professionals</p><h3>Top doctors</h3></div>
+                <button type="button" class="link-btn" id="seeAllBtn">See all →</button>
               </div>
-              <button class="link-btn" id="seeAllDoctorsBtn" type="button">See all <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-            </div>
-            <div class="doctor-grid" id="homeDoctorGrid"></div>
-          </div>
-
-          <div class="section-block" id="financeSection">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Business overview</p>
-                <h3>Finance summary</h3>
-                <p class="muted" id="financeSubtitle">Track money in and out for the business.</p>
-              </div>
-            </div>
-            <div class="finance-grid">
-              <div class="finance-card in">
-                <span class="finance-label">Money in</span>
-                <span class="finance-value" id="financeIn">₦0</span>
-                <span class="finance-note" id="financeInNote">From consultation payments</span>
-              </div>
-              <div class="finance-card out">
-                <span class="finance-label">Money out</span>
-                <span class="finance-value" id="financeOut">₦0</span>
-                <span class="finance-note" id="financeOutNote">Operating expenses</span>
-              </div>
-              <div class="finance-card net">
-                <span class="finance-label">Net balance</span>
-                <span class="finance-value" id="financeNet">₦0</span>
-                <span class="finance-note" id="financeNetNote">Income minus expenses</span>
-              </div>
+              <div id="topDoctors" class="doctor-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- ========== SEARCH PAGE ========== -->
+        <!-- SEARCH -->
         <section id="page-search" class="page">
-          <div class="section-block tight-top">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Find care</p>
-                <h3>Search for doctors</h3>
-                <p class="muted">Search by name, specialty, or keyword and filter by category.</p>
-              </div>
+          <div class="block">
+            <div class="block-head"><p class="eyebrow">Find care</p><h3>Search doctors</h3><p class="muted">Search by name, specialty or hospital and filter by category.</p></div>
+            <div class="search-bar">
+              <span>⌕</span><input id="searchInput" type="search" placeholder="Search doctor name or specialty...">
+              <button type="button" id="clearSearchBtn" class="icon-btn" aria-label="Clear search">×</button>
             </div>
-
-            <div class="search-bar-wrap">
-              <div class="search-input">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" id="doctorSearchInput" placeholder="Search doctor name or specialty..." autocomplete="off" />
-                <button class="clear-input-btn" id="clearSearchBtn" type="button" aria-label="Clear search" title="Clear">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="filter-chips" id="filterChips">
-              <!-- rendered by JS -->
-            </div>
-
-            <div class="search-meta">
-              <span id="searchResultCount">0 doctors found</span>
-            </div>
-
-            <div class="doctor-list" id="searchDoctorList">
-              <!-- rendered by JS -->
-            </div>
+            <div id="filterChips" class="chips"></div>
+            <p id="searchCount" class="muted small"></p>
+            <div id="searchResults" class="doctor-list"></div>
           </div>
         </section>
 
-        <!-- ========== BOOKINGS PAGE ========== -->
+        <!-- BOOKINGS -->
         <section id="page-bookings" class="page">
-          <div class="section-block tight-top">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Your appointments</p>
-                <h3>Bookings</h3>
-                <p class="muted" id="bookingsSubtitle">Track your scheduled, pending, and completed consultations.</p>
-              </div>
-              <button class="btn-primary btn-small" id="newBookingBtn" type="button">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                <span>New booking</span>
-              </button>
+          <div class="block">
+            <div class="block-head row">
+              <div><p class="eyebrow">Your appointments</p><h3>Bookings</h3><p class="muted" id="bookingsSubtitle">Track scheduled, pending and completed consultations.</p></div>
+              <button type="button" class="btn primary small" id="newBookingBtn">+ New booking</button>
             </div>
-
-            <div class="booking-tabs" id="bookingTabs">
-              <button class="booking-tab active" data-booking-tab="scheduled" type="button">Scheduled <span class="tab-count" id="count-scheduled">0</span></button>
-              <button class="booking-tab" data-booking-tab="pending" type="button">Pending <span class="tab-count" id="count-pending">0</span></button>
-              <button class="booking-tab" data-booking-tab="completed" type="button">Completed <span class="tab-count" id="count-completed">0</span></button>
+            <div class="tabs">
+              <button type="button" class="tab active" data-tab="scheduled">Scheduled <span id="countScheduled">0</span></button>
+              <button type="button" class="tab" data-tab="pending">Pending <span id="countPending">0</span></button>
+              <button type="button" class="tab" data-tab="completed">Completed <span id="countCompleted">0</span></button>
             </div>
-
-            <div class="booking-list" id="bookingList">
-              <!-- rendered by JS -->
-            </div>
+            <div id="bookingList" class="booking-list"></div>
           </div>
 
-          <div class="section-block" id="messagesSection">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Communication</p>
-                <h3>Messages</h3>
-                <p class="muted" id="messagesSubtitle">Text, voice, and video communication for appointment confirmation and scheduling.</p>
-              </div>
+          <div id="messagesBlock" class="block hidden">
+            <div class="block-head row">
+              <div><p class="eyebrow">Communication</p><h3>Messages</h3><p class="muted">Text, voice notes and video-call demo for appointment confirmation and scheduling.</p></div>
             </div>
             <div class="messages-layout">
-              <div class="panel-card messages-side">
-                <div class="panel-card-head"><h4>Conversations</h4><p class="muted small">Select a conversation.</p></div>
-                <div class="simple-list" id="conversationList"></div>
-              </div>
-              <div class="panel-card messages-main">
-                <div class="messages-main-head">
-                  <div>
-                    <h4 id="activeConvoName">Select a conversation</h4>
-                    <p class="muted small" id="activeConvoMeta">Messages are saved on this device (demo).</p>
-                  </div>
-                  <div class="msg-actions">
-                    <button type="button" class="btn-secondary btn-small" id="startVoiceNoteBtn">Voice note</button>
-                    <button type="button" class="btn-secondary btn-small" id="startVideoCallBtn">Video call</button>
-                  </div>
+              <div class="card"><div class="card-head"><h4>Conversations</h4></div><div id="conversationList" class="simple-list"></div></div>
+              <div class="card">
+                <div class="messages-head">
+                  <div><h4 id="convoTitle">Select a conversation</h4><p class="muted small" id="convoMeta">Messages are saved on this device.</p></div>
+                  <div class="row-gap"><button type="button" class="btn secondary small" id="voiceBtn">🎙 Voice note</button><button type="button" class="btn secondary small" id="videoBtn">📹 Video call</button></div>
                 </div>
-                <div class="messages-thread" id="messagesThread"></div>
-                <div class="voice-recorder hidden" id="voiceRecorderBar">
-                  <span id="voiceRecorderStatus">Recording...</span>
-                  <div class="msg-actions">
-                    <button type="button" class="btn-primary btn-small" id="stopVoiceNoteBtn">Send voice note</button>
-                    <button type="button" class="btn-ghost btn-small" id="cancelVoiceNoteBtn">Cancel</button>
-                  </div>
-                </div>
-                <form id="messageForm" class="message-compose" novalidate>
-                  <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" />
-                  <button type="submit" class="btn-primary btn-small">Send</button>
-                </form>
+                <div id="messageThread" class="message-thread"></div>
+                <div id="recorderBar" class="recorder hidden"><span id="recorderText">Recording...</span><div class="row-gap"><button type="button" class="btn primary small" id="sendVoiceBtn">Send voice note</button><button type="button" class="btn ghost small" id="cancelVoiceBtn">Cancel</button></div></div>
+                <form id="messageForm" class="compose"><input id="messageInput" type="text" placeholder="Type a message..." autocomplete="off"><button type="submit" class="btn primary small">Send</button></form>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ========== PAYMENT PAGE ========== -->
+        <!-- PAYMENT -->
         <section id="page-payment" class="page">
-          <div class="section-block tight-top">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Consultation payment</p>
-                <h3>Payment</h3>
-                <p class="muted">Select a doctor to see their consultation fee, then complete your payment.</p>
+          <div class="block">
+            <div class="block-head"><p class="eyebrow">Consultation payment</p><h3>Payment</h3><p class="muted">Select a doctor, choose a method and process the payment.</p></div>
+            <div class="two-col payment-layout">
+              <div class="card">
+                <div class="card-head"><h4>1. Choose a doctor</h4><p class="muted small">Consultation fees are shown.</p></div>
+                <div id="payDoctors" class="simple-list"></div>
               </div>
-            </div>
-
-            <div class="payment-layout">
-              <div class="payment-left">
-                <div class="panel-card">
-                  <div class="panel-card-head">
-                    <h4>1. Choose a doctor</h4>
-                    <p class="muted small">Tap a doctor to see pricing.</p>
+              <div class="card">
+                <div class="card-head"><h4>2. Payment details</h4><p class="muted small" id="payHint">Select a doctor to continue.</p></div>
+                <div id="payEmpty" class="empty"><strong>No doctor selected</strong><p class="muted small">Choose a doctor from the list.</p></div>
+                <div id="payDetails" class="hidden">
+                  <div class="selected-doctor"><div class="avatar" id="payAvatar">D</div><div><strong id="payName">Doctor</strong><p class="muted small" id="paySpec">Specialty</p></div></div>
+                  <div class="pay-lines"><div><span>Consultation fee</span><b id="payFee">₦0</b></div><div><span>Service fee</span><b id="payService">₦500</b></div><div class="total"><span>Total</span><b id="payTotal">₦0</b></div></div>
+                  <p class="small muted">Pay with</p>
+                  <div class="methods">
+                    <label class="method active"><input type="radio" name="payMethod" value="card" checked><span>💳</span><span><strong>Card</strong><small>Debit / credit card</small></span></label>
+                    <label class="method"><input type="radio" name="payMethod" value="transfer"><span>🏦</span><span><strong>Bank transfer</strong><small>Pay to account</small></span></label>
+                    <label class="method"><input type="radio" name="payMethod" value="ussd"><span>📱</span><span><strong>USSD</strong><small>Mobile payment code</small></span></label>
                   </div>
-                  <div class="pay-doctor-list" id="payDoctorList">
-                    <!-- rendered by JS -->
-                  </div>
-                </div>
-              </div>
-
-              <div class="payment-right">
-                <div class="panel-card pay-summary-card" id="paySummaryCard">
-                  <div class="panel-card-head">
-                    <h4>2. Payment details</h4>
-                    <p class="muted small">Review the fee and confirm.</p>
-                  </div>
-
-                  <div id="payDoctorEmpty" class="pay-empty">
-                    <div class="pay-empty-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-                    </div>
-                    <p class="pay-empty-title">No doctor selected</p>
-                    <p class="muted small">Choose a doctor from the list to see their consultation price.</p>
-                  </div>
-
-                  <div id="payDoctorDetails" class="pay-doctor-details hidden">
-                    <div class="pay-selected-doc">
-                      <div class="avatar doc-avatar" id="payDocAvatar">D</div>
-                      <div class="pay-selected-meta">
-                        <p class="pay-doc-name" id="payDocName">Doctor name</p>
-                        <p class="muted small" id="payDocSpec">Specialty</p>
-                        <div class="pay-doc-badges">
-                          <span class="pill-soft" id="payDocAvail">Available</span>
-                          <span class="rating-pill" id="payDocRating">
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 17.3 6.2 21l1.6-6.8L2 9.5l6.9-.6L12 2.5l3.1 6.4 6.9.6-5.8 4.7 1.6 6.8z"/></svg>
-                            <span>0.0</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="pay-line-items">
-                      <div class="pay-line">
-                        <span>Consultation fee</span>
-                        <span id="payFee">₦0</span>
-                      </div>
-                      <div class="pay-line">
-                        <span>Service fee</span>
-                        <span id="payServiceFee">₦500</span>
-                      </div>
-                      <div class="pay-line total">
-                        <span>Total</span>
-                        <span id="payTotal">₦0</span>
-                      </div>
-                    </div>
-
-                    <div class="pay-divider"></div>
-
-                    <div class="panel-card-head compact">
-                      <h4>Pay with</h4>
-                    </div>
-                    <div class="pay-methods" id="payMethods">
-                      <label class="pay-method active">
-                        <input type="radio" name="payMethod" value="card" checked />
-                        <span class="pay-method-radio" aria-hidden="true"></span>
-                        <span class="pay-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
-                        <span class="pay-method-text"><strong>Card</strong><small>Debit / Credit card</small></span>
-                      </label>
-                      <label class="pay-method">
-                        <input type="radio" name="payMethod" value="transfer" />
-                        <span class="pay-method-radio" aria-hidden="true"></span>
-                        <span class="pay-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18"/><path d="M7 15h.01M11 15h2"/><path d="M3 6h18v12H3z"/></svg></span>
-                        <span class="pay-method-text"><strong>Bank transfer</strong><small>Pay to account</small></span>
-                      </label>
-                      <label class="pay-method">
-                        <input type="radio" name="payMethod" value="ussd" />
-                        <span class="pay-method-radio" aria-hidden="true"></span>
-                        <span class="pay-method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
-                        <span class="pay-method-text"><strong>USSD</strong><small>Pay with mobile code</small></span>
-                      </label>
-                    </div>
-
-                    <p id="payError" class="form-error" role="alert" aria-live="polite"></p>
-                    <button class="btn-primary btn-full" id="payNowBtn" type="button">
-                      <span>Pay now</span>
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </button>
-                    <p class="muted tiny center-text pay-safe-note">
-                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
-                      Demo payment only. No real money is charged.
-                    </p>
-                  </div>
+                  <p id="payError" class="form-error" role="alert"></p>
+                  <button type="button" class="btn primary full" id="payBtn">Process payment</button>
+                  <p class="fine-print center">Demo payment only. No real money is charged.</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ========== FINANCE PAGE (OWNER ONLY) ========== -->
+        <!-- FINANCE (OWNER ONLY) -->
         <section id="page-finance" class="page">
-          <div class="section-block tight-top">
-            <div class="section-head section-head-row">
-              <div>
-                <p class="eyebrow">Owner dashboard</p>
-                <h3>Finance</h3>
-                <p class="muted">Track business money in and money out. This page is visible to the owner only.</p>
-              </div>
-              <div class="finance-period">
-                <label class="field compact-field">
-                  <span>Period</span>
-                  <select id="financePeriod">
-                    <option value="all">All time</option>
-                    <option value="today">Today</option>
-                    <option value="week">This week</option>
-                    <option value="month">This month</option>
-                  </select>
-                </label>
-              </div>
+          <div class="block">
+            <div class="block-head row">
+              <div><p class="eyebrow">Owner dashboard</p><h3>Finance</h3><p class="muted">Business money in and money out.</p></div>
+              <label class="field compact"><span>Period</span><select id="financePeriod"><option value="all">All time</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option></select></label>
             </div>
-
-            <div class="finance-grid finance-grid-page">
-              <div class="finance-card in">
-                <span class="finance-label">Money in</span>
-                <span class="finance-value" id="finPageIn">₦0</span>
-                <span class="finance-note" id="finPageInNote">Consultation payments received</span>
-              </div>
-              <div class="finance-card out">
-                <span class="finance-label">Money out</span>
-                <span class="finance-value" id="finPageOut">₦0</span>
-                <span class="finance-note" id="finPageOutNote">Business expenses</span>
-              </div>
-              <div class="finance-card net">
-                <span class="finance-label">Net balance</span>
-                <span class="finance-value" id="finPageNet">₦0</span>
-                <span class="finance-note" id="finPageNetNote">Income minus expenses</span>
-              </div>
+            <div class="stat-grid finance-grid">
+              <div class="stat-card in"><strong id="financeIn">₦0</strong><span>Money in</span></div>
+              <div class="stat-card out"><strong id="financeOut">₦0</strong><span>Money out</span></div>
+              <div class="stat-card"><strong id="financeNet">₦0</strong><span>Net balance</span></div>
             </div>
-          </div>
-
-          <div class="finance-two-col">
-            <div class="panel-card">
-              <div class="panel-card-head row">
-                <div>
-                  <h4>Money in</h4>
-                  <p class="muted small">Payments received from consultations.</p>
-                </div>
-                <span class="pill-soft" id="finInCount">0 entries</span>
-              </div>
-              <div class="finance-table-wrap">
-                <table class="finance-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Description</th>
-                      <th>Method</th>
-                      <th class="right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody id="finIncomeBody">
-                    <!-- rendered by JS -->
-                  </tbody>
-                </table>
-                <div id="finIncomeEmpty" class="history-empty hidden">No income recorded for this period.</div>
-              </div>
+            <div class="two-col mt">
+              <div class="card"><div class="card-head row"><h4>Money in</h4><span class="pill" id="incomeCount">0 entries</span></div><div id="incomeRows" class="simple-list"></div></div>
+              <div class="card"><div class="card-head row"><h4>Money out</h4><span class="pill" id="expenseCount">0 entries</span></div><div id="expenseRows" class="simple-list"></div></div>
             </div>
-
-            <div class="panel-card">
-              <div class="panel-card-head row">
-                <div>
-                  <h4>Money out</h4>
-                  <p class="muted small">Business expenses you record.</p>
-                </div>
-                <span class="pill-soft" id="finOutCount">0 entries</span>
-              </div>
-              <div class="finance-table-wrap">
-                <table class="finance-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Expense</th>
-                      <th>Note</th>
-                      <th class="right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody id="finExpenseBody">
-                    <!-- rendered by JS -->
-                  </tbody>
-                </table>
-                <div id="finExpenseEmpty" class="history-empty hidden">No expenses recorded for this period.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section-block">
-            <div class="panel-card add-expense-card">
-              <div class="panel-card-head">
-                <h4>Add expense (money out)</h4>
-                <p class="muted small">Record a business expense. Totals update automatically.</p>
-              </div>
-              <form id="expenseForm" class="expense-form" novalidate>
-                <label class="field">
-                  <span>Expense name</span>
-                  <input type="text" id="expenseLabel" placeholder="e.g. Clinic supplies" />
-                </label>
-                <label class="field">
-                  <span>Amount (₦)</span>
-                  <input type="number" id="expenseAmount" placeholder="e.g. 25000" min="1" step="1" />
-                </label>
-                <label class="field">
-                  <span>Date</span>
-                  <input type="date" id="expenseDate" />
-                </label>
-                <label class="field">
-                  <span>Note (optional)</span>
-                  <input type="text" id="expenseNote" placeholder="Short note" />
-                </label>
-                <div class="expense-form-actions">
-                  <p id="expenseError" class="form-error" role="alert" aria-live="polite"></p>
-                  <button type="submit" class="btn-primary">Add expense</button>
-                </div>
+            <div class="card mt">
+              <div class="card-head"><h4>Add expense</h4><p class="muted small">Record money going out.</p></div>
+              <form id="expenseForm" class="form-grid five">
+                <label class="field"><span>Expense</span><input id="expenseName" placeholder="e.g. Clinic supplies"></label>
+                <label class="field"><span>Amount (₦)</span><input id="expenseAmount" type="number" min="1" placeholder="25000"></label>
+                <label class="field"><span>Date</span><input id="expenseDate" type="date"></label>
+                <label class="field"><span>Note</span><input id="expenseNote" placeholder="Optional"></label>
+                <div class="end"><button type="submit" class="btn primary small">Add expense</button></div>
               </form>
             </div>
           </div>
         </section>
 
-        <!-- ========== PROFILE PAGE ========== -->
+        <!-- PROFILE -->
         <section id="page-profile" class="page">
-          <div class="section-block tight-top">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Your account</p>
-                <h3>Profile</h3>
-                <p class="muted">Your personal details and consultation history.</p>
+          <div class="block">
+            <div class="block-head"><p class="eyebrow">Your account</p><h3>Profile</h3><p class="muted">Personal details and consultation history.</p></div>
+            <div class="two-col profile-layout">
+              <div class="card profile-card">
+                <div class="profile-head"><div class="avatar large" id="profileAvatar">U</div><div><h4 id="profileName">User</h4><p class="muted" id="profileContact">-</p><span class="pill green" id="profileRole">Patient</span></div></div>
+                <div class="divider"></div>
+                <div class="info-grid"><div><small>Full name</small><strong id="infoName">-</strong></div><div><small>Contact</small><strong id="infoContact">-</strong></div><div><small>Role</small><strong id="infoRole">-</strong></div><div><small>Member since</small><strong id="infoSince">-</strong></div></div>
+                <div class="divider"></div>
+                <div class="row-gap"><button type="button" class="btn secondary small" id="editNameBtn">Edit name</button><button type="button" class="btn ghost small danger" id="logoutProfileBtn">Log out</button></div>
+                <form id="editNameForm" class="hidden mt"><label class="field"><span>New name</span><input id="editNameInput"></label><div class="row-gap mt-small"><button type="submit" class="btn primary small">Save</button><button type="button" class="btn ghost small" id="cancelEditBtn">Cancel</button></div></form>
               </div>
-            </div>
-
-            <div class="profile-layout">
-              <div class="panel-card profile-card">
-                <div class="profile-header">
-                  <div class="avatar large" id="profileAvatar">U</div>
-                  <div class="profile-id">
-                    <h4 id="profileName">User Name</h4>
-                    <p class="muted" id="profileContact">user@example.com</p>
-                    <span class="role-pill inline" id="profileRolePill">Patient</span>
-                  </div>
-                </div>
-                <div class="profile-divider"></div>
-                <div class="profile-info-grid">
-                  <div class="info-item">
-                    <span class="info-label">Full name</span>
-                    <span class="info-value" id="infoName">-</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="info-label">Contact</span>
-                    <span class="info-value" id="infoContact">-</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="info-label">Role</span>
-                    <span class="info-value" id="infoRole">-</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="info-label">Member since</span>
-                    <span class="info-value" id="infoMemberSince">-</span>
-                  </div>
-                </div>
-                <div class="profile-divider"></div>
-                <div class="profile-actions">
-                  <button class="btn-secondary btn-small" id="editProfileBtn" type="button">Edit name</button>
-                  <button class="btn-ghost danger" id="logoutBtnProfile" type="button">Log out</button>
-                </div>
-                <div id="editProfileForm" class="edit-profile-form hidden">
-                  <label class="field">
-                    <span>Display name</span>
-                    <input type="text" id="editNameInput" placeholder="Your name" />
-                  </label>
-                  <div class="edit-profile-actions">
-                    <button class="btn-primary btn-small" id="saveProfileBtn" type="button">Save</button>
-                    <button class="btn-ghost btn-small" id="cancelEditProfileBtn" type="button">Cancel</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="profile-right">
-                <div class="panel-card">
-                  <div class="panel-card-head">
-                    <h4>Summary</h4>
-                  </div>
-                  <div class="summary-stats">
-                    <div class="summary-stat">
-                      <span class="summary-num" id="statTotal">0</span>
-                      <span class="summary-label">Total</span>
-                    </div>
-                    <div class="summary-stat">
-                      <span class="summary-num scheduled" id="statScheduled">0</span>
-                      <span class="summary-label">Scheduled</span>
-                    </div>
-                    <div class="summary-stat">
-                      <span class="summary-num pending" id="statPending">0</span>
-                      <span class="summary-label">Pending</span>
-                    </div>
-                    <div class="summary-stat">
-                      <span class="summary-num completed" id="statCompleted">0</span>
-                      <span class="summary-label">Completed</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="panel-card">
-                  <div class="panel-card-head row">
-                    <div>
-                      <h4>Consultation history</h4>
-                      <p class="muted small">Your past and upcoming consultations.</p>
-                    </div>
-                  </div>
-                  <div class="history-list" id="historyList">
-                    <!-- rendered by JS -->
-                  </div>
-                </div>
+              <div class="stack">
+                <div class="card"><div class="card-head"><h4>Summary</h4></div><div class="stat-grid"><div class="stat-card"><strong id="statTotal">0</strong><span>Total</span></div><div class="stat-card"><strong id="statScheduled">0</strong><span>Scheduled</span></div><div class="stat-card"><strong id="statPending">0</strong><span>Pending</span></div><div class="stat-card"><strong id="statCompleted">0</strong><span>Completed</span></div></div></div>
+                <div class="card"><div class="card-head"><h4>Consultation history</h4></div><div id="historyList" class="simple-list"></div></div>
               </div>
             </div>
           </div>
         </section>
-
       </div>
 
-      <footer class="app-footer">
-        <p>© <span id="footerYear"></span> AFRICARE. Quality care, closer to you.</p>
-      </footer>
+      <footer class="footer">© <span id="year"></span> AFRICARE. Quality care, closer to you.</footer>
     </main>
 
-    <!-- Mobile bottom nav -->
     <nav class="mobile-nav" aria-label="Mobile navigation">
-      <button class="mobile-nav-item active" data-page="home" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-        <span>Home</span>
-      </button>
-      <button class="mobile-nav-item" data-page="search" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>Search</span>
-      </button>
-      <button class="mobile-nav-item" data-page="bookings" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-        <span>Bookings</span>
-      </button>
-      <button class="mobile-nav-item" data-page="payment" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        <span>Payment</span>
-      </button>
-      <button class="mobile-nav-item" data-page="profile" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Profile</span>
-      </button>
-      <button class="mobile-nav-item owner-only-nav hidden" data-page="finance" id="financeNavItemMobile" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-7"/></svg>
-        <span>Finance</span>
-      </button>
+      <button type="button" class="mobile-nav-item active" data-page="home"><span>⌂</span><small>Home</small></button>
+      <button type="button" class="mobile-nav-item" data-page="search" data-roles="patient"><span>⌕</span><small>Search</small></button>
+      <button type="button" class="mobile-nav-item" data-page="bookings"><span>▦</span><small>Bookings</small></button>
+      <button type="button" class="mobile-nav-item" data-page="payment" data-roles="patient"><span>▤</span><small>Payment</small></button>
+      <button type="button" class="mobile-nav-item" data-page="finance" data-roles="owner"><span>↗</span><small>Finance</small></button>
+      <button type="button" class="mobile-nav-item" data-page="profile"><span>◉</span><small>Profile</small></button>
     </nav>
   </div>
 
-  <!-- Video Call Modal -->
-  <div class="modal-overlay" id="videoModal">
-    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
-      <div class="modal-head">
-        <div>
-          <p class="eyebrow">Video consultation</p>
-          <h3 id="videoModalTitle">Video call</h3>
-          <p class="muted small" id="videoModalMeta">Secure demo call (browser camera/mic permission required).</p>
-        </div>
-        <button class="icon-btn" id="closeVideoModal" aria-label="Close" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="video-stage">
-          <video id="videoSelf" autoplay playsinline muted class="video-self"></video>
-          <div class="video-placeholder" id="videoPlaceholder">
-            <p class="video-placeholder-title">Camera preview</p>
-            <p class="muted small" id="videoStatusText">Click "Start call" to begin. For a real two-way call, connect a signaling service later.</p>
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-primary" id="startCallBtn">Start call</button>
-          <button type="button" class="btn-ghost danger" id="endCallBtn">End call</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Booking Modal -->
-  <div class="modal-overlay" id="bookingModal">
+  <!-- Booking modal -->
+  <div id="bookingModal" class="modal-overlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
-      <div class="modal-head">
-        <div>
-          <p class="eyebrow">New appointment</p>
-          <h3 id="bookingModalTitle">Book a consultation</h3>
-          <p class="muted small" id="bookingModalDoc">with a doctor</p>
-        </div>
-        <button class="icon-btn" id="closeBookingModal" aria-label="Close" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <form id="bookingForm" class="modal-body" novalidate>
-        <label class="field">
-          <span>Appointment date</span>
-          <input type="date" id="bookingDate" />
-        </label>
-        <label class="field">
-          <span>Appointment time</span>
-          <input type="time" id="bookingTime" />
-        </label>
-        <label class="field">
-          <span>Reason for visit (optional)</span>
-          <textarea id="bookingReason" rows="3" placeholder="Briefly describe your concern..."></textarea>
-        </label>
-        <p id="bookingError" class="form-error" role="alert" aria-live="polite"></p>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="cancelBookingBtn">Cancel</button>
-          <button type="submit" class="btn-primary">Confirm booking</button>
-        </div>
+      <div class="modal-head"><div><p class="eyebrow">New appointment</p><h3 id="bookingModalTitle">Book a consultation</h3><p class="muted small" id="bookingModalDoctor">with a doctor</p></div><button type="button" class="icon-btn" data-close="bookingModal">×</button></div>
+      <form id="bookingForm" class="modal-body form">
+        <label class="field"><span>Date</span><input id="bookingDate" type="date"></label>
+        <label class="field"><span>Time</span><input id="bookingTime" type="time"></label>
+        <label class="field"><span>Reason (optional)</span><textarea id="bookingReason" rows="3" placeholder="Briefly describe your concern"></textarea></label>
+        <p id="bookingError" class="form-error" role="alert"></p>
+        <div class="modal-actions"><button type="button" class="btn ghost" data-close="bookingModal">Cancel</button><button type="submit" class="btn primary">Book appointment</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Generic confirm/info modal -->
-  <div class="modal-overlay" id="confirmModal">
-    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
-      <div class="modal-head">
-        <div>
-          <h3 id="confirmModalTitle">Confirm</h3>
-        </div>
-        <button class="icon-btn" id="closeConfirmModal" aria-label="Close" type="button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head"><div><h3 id="confirmTitle">Confirm</h3></div><button type="button" class="icon-btn" data-close="confirmModal">×</button></div>
+      <div class="modal-body"><p id="confirmMessage" class="confirm-message">Are you sure?</p><div class="modal-actions"><button type="button" class="btn ghost" id="confirmCancel">Cancel</button><button type="button" class="btn primary" id="confirmOk">Confirm</button></div></div>
+    </div>
+  </div>
+
+  <!-- Video modal -->
+  <div id="videoModal" class="modal-overlay">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+      <div class="modal-head"><div><p class="eyebrow">Video consultation</p><h3 id="videoTitle">Video call</h3><p class="muted small" id="videoMeta">Camera/mic demo preview.</p></div><button type="button" class="icon-btn" id="videoClose">×</button></div>
       <div class="modal-body">
-        <p id="confirmModalMessage" class="confirm-message">Are you sure?</p>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="confirmCancelBtn">Cancel</button>
-          <button type="button" class="btn-primary" id="confirmOkBtn">Confirm</button>
-        </div>
+        <div class="video-stage"><video id="selfVideo" autoplay playsinline muted></video><div id="videoPlaceholder" class="video-placeholder"><strong>Camera preview</strong><p class="muted small">Start the call to preview your camera and microphone.</p></div></div>
+        <div class="modal-actions"><button type="button" class="btn primary" id="startCallBtn">Start call</button><button type="button" class="btn ghost danger" id="endCallBtn">End call</button></div>
       </div>
     </div>
   </div>
 
-  <!-- Toast container -->
-  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
-
+  <div id="toasts" class="toasts" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
